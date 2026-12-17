@@ -8,7 +8,7 @@
         begin                : 2015-09-09
         git sha              : $Format:%H$
         copyright            : (C) 2015 by arx iT
-        email                : mba@arxit.com
+        email                : info@arxit.com
  ***************************************************************************/
 
 /***************************************************************************
@@ -27,7 +27,7 @@ from qgis.PyQt import QtGui, uic
 from qgis.PyQt.QtWidgets import QDialog, QFileDialog, QMessageBox
 from qgis.PyQt.QtCore import QCoreApplication
 
-import PagLuxembourg.main
+from ... import main
 
 FORM_CLASS, _ = uic.loadUiType(os.path.join(
     os.path.dirname(__file__), 'create_project_dialog.ui'))
@@ -53,11 +53,11 @@ class CreateProjectDialog(QDialog, FORM_CLASS):
         '''
 
         dialog = QFileDialog()
-        dialog.setFileMode(QFileDialog.Directory)
-        dialog.setOption(QFileDialog.ShowDirsOnly)
+        dialog.setFileMode(QFileDialog.FileMode.Directory)
+        dialog.setOption(QFileDialog.Option.ShowDirsOnly)
         dialog.setWindowTitle(QCoreApplication.translate('CreateProject','Select the new project location'))
         dialog.setSizeGripEnabled(False)
-        result = dialog.exec_()
+        result = dialog.exec()
 
         if result == 0:
             return
@@ -97,6 +97,6 @@ class CreateProjectDialog(QDialog, FORM_CLASS):
                                  QCoreApplication.translate('CreateProject','Error'),
                                  QCoreApplication.translate('CreateProject','The folder does not exist'))
 
-        PagLuxembourg.main.current_project.create(folder,name)
+        main.current_project.create(folder,name)
 
         self.close()

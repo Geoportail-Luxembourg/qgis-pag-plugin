@@ -38,7 +38,6 @@
    <property name="font">
     <font>
      <pointsize>10</pointsize>
-     <weight>75</weight>
      <bold>true</bold>
     </font>
    </property>
@@ -59,7 +58,7 @@
     </rect>
    </property>
    <property name="text">
-    <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-size:9pt;&quot;&gt;Ce plugin permet d'accompagner les différents mandataires pour la gestion de Plans d'Aménagements Généraux (PAG) du Grand-Duché de Luxembourg. Il offre des outils d'import, d'export et de vérification de données, afin de fournir les plans selon les standards du Ministère de l'Intérieur.&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+    <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-size:9pt;&quot;&gt;Ce plugin permet d'accompagner les différents mandataires pour la gestion de Plans d'Aménagements Généraux (PAG) du Grand-Duché de Luxembourg. Il offre des outils d'import, d'export et de vérification de données, afin de fournir les plans selon les standards du Ministère des Affaires intérieures.&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
    </property>
    <property name="textFormat">
     <enum>Qt::RichText</enum>

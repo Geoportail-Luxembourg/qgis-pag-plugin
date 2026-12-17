@@ -12,8 +12,8 @@ from qgis.gui import *
 from qgis.PyQt.QtWidgets import QFileDialog, QMessageBox, QProgressBar
 from qgis.PyQt.QtCore import *
 
-import PagLuxembourg.main
-from PagLuxembourg.widgets.data_checker.data_checker import *
+from ... import main
+from ...widgets.data_checker.data_checker import *
 
 from .importer import *
 
@@ -41,7 +41,7 @@ class ImportGML(Importer):
 
         # Open GML
         file = QFile(self.filename)
-        file.open(QIODevice.ReadOnly)
+        file.open(QIODevice.OpenModeFlag.ReadOnly)
         gmlcontent = file.readAll()
 
         # Guess GML schema
@@ -49,7 +49,7 @@ class ImportGML(Importer):
         gmlschema.guessSchema(gmlcontent)
 
         # XSD Schema
-        xsdschema = PagLuxembourg.main.xsd_schema
+        xsdschema = main.xsd_schema
 
         unknowntypes = list()
 
@@ -57,15 +57,15 @@ class ImportGML(Importer):
         layer_structure_errors = list()
 
         # Progress bar + message
-        progressMessageBar = PagLuxembourg.main.qgis_interface.messageBar().createMessage(QCoreApplication.translate('ImportGML', 'Importing GML'))
+        progressMessageBar = main.qgis_interface.messageBar().createMessage(QCoreApplication.translate('ImportGML', 'Importing GML'))
         progress = QProgressBar()
         progress.setMaximum(len(gmlschema.typeNames()))
-        progress.setAlignment(Qt.AlignLeft|Qt.AlignVCenter)
+        progress.setAlignment(Qt.AlignmentFlag.AlignLeft|Qt.AlignmentFlag.AlignVCenter)
         progressMessageBar.layout().addWidget(progress)
         progress2 = QProgressBar()
-        progress2.setAlignment(Qt.AlignLeft|Qt.AlignVCenter)
+        progress2.setAlignment(Qt.AlignmentFlag.AlignLeft|Qt.AlignmentFlag.AlignVCenter)
         progressMessageBar.layout().addWidget(progress2)
-        PagLuxembourg.main.qgis_interface.messageBar().pushWidget(progressMessageBar, 0) # Qgis.Info = 0
+        main.qgis_interface.messageBar().pushWidget(progressMessageBar, Qgis.MessageLevel.Info)
 
         # Start import session
         self._startImportSession()
@@ -107,7 +107,7 @@ class ImportGML(Importer):
         :type xsdtype: PAGType
         '''
 
-        xsd_layer = PagLuxembourg.main.current_project.getLayer(xsdtype)
+        xsd_layer = main.current_project.getLayer(xsdtype)
 
         if xsd_layer is None:
             return

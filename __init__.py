@@ -7,7 +7,7 @@
                              -------------------
         begin                : 2015-08-25
         copyright            : (C) 2015 by arx iT
-        email                : mba@arxit.com
+        email                : info@arxit.com
         git sha              : $Format:%H$
  ***************************************************************************/
 

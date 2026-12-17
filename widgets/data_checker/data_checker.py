@@ -19,8 +19,8 @@ import qgis.utils
 from qgis.PyQt.QtWidgets import QAction
 from qgis.PyQt.QtCore import QCoreApplication
 
-from PagLuxembourg.schema import *
-import PagLuxembourg.main
+from ...schema import *
+from ... import main
 
 from .error_summary_dialog import ErrorSummaryDialog
 
@@ -42,7 +42,7 @@ class DataChecker(object):
         :rtype: Boolean
         '''
 
-        project = PagLuxembourg.main.current_project
+        project = main.current_project
 
         if not project.isPagProject():
             return
@@ -60,7 +60,7 @@ class DataChecker(object):
         entity_count_PAG = layer_PAG.selectedFeatureCount()
 
         # Iterates through XSD types
-        for type in PagLuxembourg.main.xsd_schema.types:
+        for type in main.xsd_schema.types:
             layer = project.getLayer(type)
 
             if layer is None:
@@ -85,16 +85,16 @@ class DataChecker(object):
 
         # Messages display for number of selected entities
         if valid and entity_count_PAG == 1:
-            PagLuxembourg.main.qgis_interface.messageBar().clearWidgets()
-            PagLuxembourg.main.qgis_interface.messageBar().pushSuccess(QCoreApplication.translate('DataChecker','Success'),
+            main.qgis_interface.messageBar().clearWidgets()
+            main.qgis_interface.messageBar().pushSuccess(QCoreApplication.translate('DataChecker','Success'),
                                                                        QCoreApplication.translate('DataChecker','No errors found on entities that intersect {} selected entity in MODIFICATION PAG layer').format(entity_count_PAG))
         elif valid and entity_count_PAG == 0 :
-            PagLuxembourg.main.qgis_interface.messageBar().clearWidgets()
-            PagLuxembourg.main.qgis_interface.messageBar().pushSuccess(QCoreApplication.translate('DataChecker_no','Success'),
+            main.qgis_interface.messageBar().clearWidgets()
+            main.qgis_interface.messageBar().pushSuccess(QCoreApplication.translate('DataChecker_no','Success'),
                                                                        QCoreApplication.translate('DataChecker_no','No errors found'))
         elif valid and entity_count_PAG > 1 :
-            PagLuxembourg.main.qgis_interface.messageBar().clearWidgets()
-            PagLuxembourg.main.qgis_interface.messageBar().pushSuccess(QCoreApplication.translate('DataChecker_many','Success'),
+            main.qgis_interface.messageBar().clearWidgets()
+            main.qgis_interface.messageBar().pushSuccess(QCoreApplication.translate('DataChecker_many','Success'),
                                                                        QCoreApplication.translate('DataChecker_many','No errors found on entities that intersect {} selected entities in MODIFICATION PAG layer').format(entity_count_PAG))
 
         else:
@@ -127,7 +127,7 @@ class DataChecker(object):
         :rtype: Tuple : warning, fatal. Layer (QgsVectorLayer), field (PAGField), message (str, QString)
         '''
 
-        native_fields = PagLuxembourg.main.current_project.getNativeFields(xsd_type)
+        native_fields = main.current_project.getNativeFields(xsd_type)
         warn_errors = list()
         fatal_errors = list()
 
@@ -321,7 +321,8 @@ class DataChecker(object):
         if feature.geometry() is None or feature.geometry().isEmpty():
             errors.append((feature, None, QCoreApplication.translate('DataChecker', 'Geometry is empty')))
         else:
-            errors2 = feature.geometry().validateGeometry()
+            # GEOS (OGC validity): the default QGIS internal engine reports 0.1 mm segments as self-intersections since QGIS 4
+            errors2 = feature.geometry().validateGeometry(Qgis.GeometryValidationEngine.Geos)
 
             for error in errors2:
                 errors.append((feature, None, error.what()))

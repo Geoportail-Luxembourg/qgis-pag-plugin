@@ -13,7 +13,7 @@ from qgis.gui import *
 from qgis.PyQt.QtWidgets import QFileDialog
 from qgis.PyQt.QtCore import *
 
-import PagLuxembourg.main
+from ... import main
 
 from .import_gml import ImportGML
 from .import_shp import ImportSHP
@@ -36,17 +36,17 @@ class ImportData(object):
         Runs the widget
         '''
 
-        if not PagLuxembourg.main.current_project.isPagProject():
+        if not main.current_project.isPagProject():
             return
 
         # Select file to import
         dialog = QFileDialog()
-        dialog.setFileMode(QFileDialog.ExistingFile)
-        dialog.setOption(QFileDialog.ReadOnly)
+        dialog.setFileMode(QFileDialog.FileMode.ExistingFile)
+        dialog.setOption(QFileDialog.Option.ReadOnly)
         dialog.setNameFilter('Vector file (*.gml *.shp *.geojson *.dxf)');
         dialog.setWindowTitle(QCoreApplication.translate('ImportData','Select the file to import'))
         dialog.setSizeGripEnabled(False)
-        result = dialog.exec_()
+        result = dialog.exec()
 
         if result == 0:
             return

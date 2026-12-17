@@ -18,9 +18,9 @@ from qgis.PyQt.QtWidgets import QCheckBox, QWidget, QHBoxLayout, QComboBox, QDou
 from qgis.core import *
 from qgis.gui import *
 
-import PagLuxembourg.main
-import PagLuxembourg.project
-from PagLuxembourg.controls.filename import SimpleFilenamePicker
+from ... import main
+from ... import project
+from ...controls.filename import SimpleFilenamePicker
 
 class Importer(object):
     '''
@@ -46,7 +46,7 @@ class Importer(object):
         Add to import log
         '''
 
-        importlog_layer = PagLuxembourg.main.current_project.getImportLogLayer()
+        importlog_layer = main.current_project.getImportLogLayer()
         dst_feature = QgsFeature(importlog_layer.fields())
         dst_feature.setAttribute(1, self.importid)
         dst_feature.setAttribute(2, self.import_date)
@@ -64,54 +64,54 @@ class Importer(object):
         # Commit
         if not importlog_layer.commitChanges():
             importlog_layer.rollBack()
-            PagLuxembourg.main.qgis_interface.messageBar().pushCritical(QCoreApplication.translate('Importer', 'Error'),
+            main.qgis_interface.messageBar().pushCritical(QCoreApplication.translate('Importer', 'Error'),
                                                                         QCoreApplication.translate('Importer', 'Commit error on layer {}').format(importlog_layer.name()))
             errors = importlog_layer.commitErrors()
             for error in errors:
-                QgsMessageLog.logMessage(error, 'PAG Luxembourg', 2) # QGis.Critical = 2
-            PagLuxembourg.main.qgis_interface.openMessageLog()
+                QgsMessageLog.logMessage(error, 'PAG Luxembourg', Qgis.MessageLevel.Critical)
+            main.qgis_interface.openMessageLog()
 
         '''
         Process import result
         '''
         # Zoom to selected
         if self.imported_extent is not None:
-            PagLuxembourg.main.qgis_interface.mapCanvas().setExtent(self.imported_extent)
+            main.qgis_interface.mapCanvas().setExtent(self.imported_extent)
 
-        PagLuxembourg.main.qgis_interface.messageBar().clearWidgets()
+        main.qgis_interface.messageBar().clearWidgets()
 
         # Display features errors
         if len(self.features_errors) > 0:
-            messageBar = PagLuxembourg.main.qgis_interface.messageBar().createMessage(QCoreApplication.translate('Importer', 'Warning'),
+            messageBar = main.qgis_interface.messageBar().createMessage(QCoreApplication.translate('Importer', 'Warning'),
                                                                                       QCoreApplication.translate('Importer', 'Import was successful, but some features could not be imported'))
             btnExportCsv = QPushButton(QCoreApplication.translate('Importer', 'Export to CSV'))
             btnExportCsv.clicked.connect(self._exportErrorsToCsv)
             messageBar.layout().addWidget(btnExportCsv)
-            PagLuxembourg.main.qgis_interface.messageBar().pushWidget(messageBar, 1) # Qgis.Warning = 1
+            main.qgis_interface.messageBar().pushWidget(messageBar, Qgis.MessageLevel.Warning)
 
         # Display commit errors
         for error in self.commit_errors:
-            messageBar = PagLuxembourg.main.qgis_interface.messageBar().createMessage(QCoreApplication.translate('Importer', 'Error'),
+            messageBar = main.qgis_interface.messageBar().createMessage(QCoreApplication.translate('Importer', 'Error'),
                                                                                       error)
             btnOpenLog = QPushButton(QCoreApplication.translate('Importer', 'Open log'))
-            btnOpenLog.clicked.connect(PagLuxembourg.main.qgis_interface.openMessageLog)
+            btnOpenLog.clicked.connect(main.qgis_interface.openMessageLog)
             messageBar.layout().addWidget(btnOpenLog)
-            PagLuxembourg.main.qgis_interface.messageBar().pushWidget(messageBar, 2) # Qgis.Critical = 2
+            main.qgis_interface.messageBar().pushWidget(messageBar, Qgis.MessageLevel.Critical)
 
         # Display success message
         if (len(self.features_errors) + len(self.commit_errors)) == 0:
-            PagLuxembourg.main.qgis_interface.messageBar().pushSuccess(QCoreApplication.translate('Importer', 'Success'),
+            main.qgis_interface.messageBar().pushSuccess(QCoreApplication.translate('Importer', 'Success'),
                                                                        QCoreApplication.translate('Importer', 'Import was successful'))
 
     def _exportErrorsToCsv(self):
         # Select CSV file to export
         dialog = QFileDialog()
-        dialog.setFileMode(QFileDialog.AnyFile)
-        dialog.setAcceptMode(QFileDialog.AcceptSave)
+        dialog.setFileMode(QFileDialog.FileMode.AnyFile)
+        dialog.setAcceptMode(QFileDialog.AcceptMode.AcceptSave)
         dialog.setNameFilter('CSV file (*.csv)');
         dialog.setWindowTitle(QCoreApplication.translate('Importer', 'Select the csv location'))
         dialog.setSizeGripEnabled(False)
-        result = dialog.exec_()
+        result = dialog.exec()
 
         if result == 0:
             return
@@ -149,13 +149,13 @@ class Importer(object):
             csvfile.close()
 
             # Success message
-            PagLuxembourg.main.qgis_interface.messageBar().clearWidgets()
-            PagLuxembourg.main.qgis_interface.messageBar().pushSuccess(QCoreApplication.translate('Importer', 'Success'),
+            main.qgis_interface.messageBar().clearWidgets()
+            main.qgis_interface.messageBar().pushSuccess(QCoreApplication.translate('Importer', 'Success'),
                                                                         QCoreApplication.translate('Importer', 'CSV export was successful'))
         except:
             # Error message
-            PagLuxembourg.main.qgis_interface.messageBar().clearWidgets()
-            PagLuxembourg.main.qgis_interface.messageBar().pushCritical(QCoreApplication.translate('Importer', 'Error'),
+            main.qgis_interface.messageBar().clearWidgets()
+            main.qgis_interface.messageBar().pushCritical(QCoreApplication.translate('Importer', 'Error'),
                                                                         QCoreApplication.translate('Importer', 'Error writing CSV file'))
 
     def _importLayer(self, src_layer, dst_layer, mapping, progressbar = None):
@@ -170,7 +170,7 @@ class Importer(object):
 
         feature_request = None
 
-        importid_index = dst_layer.fields().indexFromName(PagLuxembourg.project.IMPORT_ID)
+        importid_index = dst_layer.fields().indexFromName(project.IMPORT_ID)
 
         # Set layer filter if existing, for DXF
         if mapping.sourceLayerFilter() is None:
@@ -178,6 +178,15 @@ class Importer(object):
         else:
             expr = QgsExpression(mapping.sourceLayerFilter())
             feature_request = QgsFeatureRequest(expr)
+
+        # Reproject to the destination CRS when the source file declares a different CRS.
+        # The provider CRS is used, not the layer CRS: files without a declared CRS
+        # (DXF, SHP without .prj) are imported without reprojection, as before.
+        transform = None
+        src_crs = src_dp.crs()
+        dst_crs = dst_layer.crs()
+        if src_crs.isValid() and dst_crs.isValid() and src_crs != dst_crs:
+            transform = QgsCoordinateTransform(src_crs, dst_crs, QgsProject.instance())
 
         # Explode multi-parts
         source_features = list()
@@ -198,6 +207,21 @@ class Importer(object):
                     None
                 ))
                 continue
+
+            # Reproject
+            if transform is not None:
+                geometry = QgsGeometry(geometry)
+                try:
+                    geometry.transform(transform)
+                except QgsCsException:
+                    self.features_errors.append((
+                        mapping.sourceLayerName() if mapping.sourceLayerName() is not None else src_layer.name(),
+                        src_feature.id(),
+                        QCoreApplication.translate('Importer', 'Reprojection error'),
+                        None
+                    ))
+                    continue
+                src_feature.setGeometry(geometry)
 
             # Check if feature geometry is multipart
             if geometry.isMultipart():
@@ -300,7 +324,7 @@ class Importer(object):
             self.commit_errors.append(QCoreApplication.translate('Importer', 'Commit error on layer {}').format(dst_layer.name()))
             errors = dst_layer.commitErrors()
             for error in errors:
-                QgsMessageLog.logMessage(error, 'Import {}'.format(self.import_filename), 2) # Qgis.Critical = 2
+                QgsMessageLog.logMessage(error, 'Import {}'.format(self.import_filename), Qgis.MessageLevel.Critical)
 
         # Reload layer
         dst_layer.reload()
@@ -318,6 +342,11 @@ class Importer(object):
             return None
 
         errors = clean_geometry.validateGeometry()
+
+        # Since QGIS 4.4, the QGIS validator reports polygon segments closer than 0.0001 map units
+        # as intersecting, even if they do not touch: keep the polygon if GEOS finds it valid
+        if len(errors) > 0 and clean_geometry.type() == QgsWkbTypes.PolygonGeometry and clean_geometry.isGeosValid():
+            errors = []
 
         for error in errors:
             self.features_errors.append((
@@ -414,7 +443,7 @@ class Importer(object):
         checkBox.setChecked(checked)
         layout = QHBoxLayout(widget)
         layout.addWidget(checkBox)
-        layout.setAlignment(Qt.AlignCenter)
+        layout.setAlignment(Qt.AlignmentFlag.AlignCenter)
         layout.setContentsMargins(0, 0, 0, 0)
         widget.setLayout(layout)
 
@@ -456,7 +485,7 @@ class Importer(object):
         combobox = QComboBox()
         layout = QHBoxLayout(widget)
         layout.addWidget(combobox, 1)
-        layout.setAlignment(Qt.AlignCenter)
+        layout.setAlignment(Qt.AlignmentFlag.AlignCenter)
         layout.setContentsMargins(5, 0, 5, 0)
         widget.setLayout(layout)
 
@@ -506,7 +535,7 @@ class Importer(object):
             spinbox.setValue(value)
         layout = QHBoxLayout(widget)
         layout.addWidget(spinbox, 1);
-        layout.setAlignment(Qt.AlignCenter);
+        layout.setAlignment(Qt.AlignmentFlag.AlignCenter);
         layout.setContentsMargins(5, 0, 5, 0);
         widget.setLayout(layout);
 
@@ -534,7 +563,7 @@ class Importer(object):
             calendar.setDate(QDate.currentDate())
         layout = QHBoxLayout(widget)
         layout.addWidget(calendar, 1);
-        layout.setAlignment(Qt.AlignCenter);
+        layout.setAlignment(Qt.AlignmentFlag.AlignCenter);
         layout.setContentsMargins(5, 0, 5, 0);
         widget.setLayout(layout);
 
@@ -556,7 +585,7 @@ class Importer(object):
         textbox.setText(value)
         layout = QHBoxLayout(widget)
         layout.addWidget(textbox, 1);
-        layout.setAlignment(Qt.AlignCenter);
+        layout.setAlignment(Qt.AlignmentFlag.AlignCenter);
         layout.setContentsMargins(5, 0, 5, 0);
         widget.setLayout(layout);
 

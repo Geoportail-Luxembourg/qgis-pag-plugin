@@ -8,7 +8,7 @@
         begin                : 2015-10-23
         git sha              : $Format:%H$
         copyright            : (C) 2015 by arx iT
-        email                : mba@arxit.com
+        email                : info@arxit.com
  ***************************************************************************/
 
 /***************************************************************************
@@ -31,7 +31,7 @@ from qgis.PyQt.QtCore import QCoreApplication, Qt, QVariant
 
 from qgis.core import *
 
-import PagLuxembourg.main
+from ... import main
 
 from . import import_manager
 
@@ -63,10 +63,10 @@ class ImportManagerDialog(QDialog, FORM_CLASS):
         self.tabImports.setColumnWidth(1, 90)
         self.tabImports.setColumnWidth(2, 190)
 
-        self.tabImports.verticalHeader().setSectionResizeMode(QHeaderView.ResizeToContents)
+        self.tabImports.verticalHeader().setSectionResizeMode(QHeaderView.ResizeMode.ResizeToContents)
 
         # Load imports
-        layer = PagLuxembourg.main.current_project.getImportLogLayer()
+        layer = main.current_project.getImportLogLayer()
 
         if layer is None:
             return
@@ -85,7 +85,7 @@ class ImportManagerDialog(QDialog, FORM_CLASS):
 
     def _getCenteredTableWidgetItem(self, text):
         item = QTableWidgetItem(text)
-        item.setTextAlignment(Qt.AlignHCenter | Qt.AlignVCenter)
+        item.setTextAlignment(Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignVCenter)
         return item
 
     def _rollbackBtnClicked(self):

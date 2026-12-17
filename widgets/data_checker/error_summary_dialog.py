@@ -8,7 +8,7 @@
         begin                : 2015-10-23
         git sha              : $Format:%H$
         copyright            : (C) 2015 by arx iT
-        email                : mba@arxit.com
+        email                : info@arxit.com
  ***************************************************************************/
 
 /***************************************************************************
@@ -33,7 +33,7 @@ from qgis.PyQt.QtCore import QCoreApplication
 
 from qgis.core import *
 
-import PagLuxembourg.main
+from ... import main
 
 FORM_CLASS, _ = uic.loadUiType(os.path.join(
     os.path.dirname(__file__), 'error_summary_dialog.ui'))
@@ -116,7 +116,7 @@ class ErrorSummaryDialog(QDialog, FORM_CLASS):
         layer, feature, field, message = self.data_errors[currentRow]
         #layer.setSelectedFeatures([feature.id()])
         layer.selectByIds([feature.id()])
-        PagLuxembourg.main.qgis_interface.mapCanvas().zoomToSelected(layer)
+        main.qgis_interface.mapCanvas().zoomToSelected(layer)
 
     def _tabDataErrorsCellDblClicked(self, row, column):
         # Deselect
@@ -126,24 +126,24 @@ class ErrorSummaryDialog(QDialog, FORM_CLASS):
         if not layer.isEditable():
             layer.startEditing()
 
-        #PagLuxembourg.main.qgis_interface.legendInterface().setCurrentLayer(layer)
-        PagLuxembourg.main.qgis_interface.setActiveLayer(layer)
+        #main.qgis_interface.legendInterface().setCurrentLayer(layer)
+        main.qgis_interface.setActiveLayer(layer)
 
 
         features = layer.getFeatures(QgsFeatureRequest(feature.id()))
 
         for feature in features:
-            PagLuxembourg.main.qgis_interface.openFeatureForm(layer, feature, showModal=False)
+            main.qgis_interface.openFeatureForm(layer, feature, showModal=False)
 
     def exportToCsv(self):
         # Select CSV file to export
         dialog = QFileDialog()
-        dialog.setFileMode(QFileDialog.AnyFile)
-        dialog.setAcceptMode(QFileDialog.AcceptSave)
+        dialog.setFileMode(QFileDialog.FileMode.AnyFile)
+        dialog.setAcceptMode(QFileDialog.AcceptMode.AcceptSave)
         dialog.setNameFilter('CSV file (*.csv)')
         dialog.setWindowTitle(QCoreApplication.translate('ErrorSummaryDialog','Select the csv location'))
         dialog.setSizeGripEnabled(False)
-        result = dialog.exec_()
+        result = dialog.exec()
 
         if result == 0:
             return
@@ -155,7 +155,8 @@ class ErrorSummaryDialog(QDialog, FORM_CLASS):
 
         # CSV filename and directory
         csv_filename = selected_files[0]
-        csvfile = open(csv_filename, 'w')
+        # Explicit encoding: QGIS 4 runs Python in UTF-8 mode (PYTHONUTF8=1), the BOM lets Excel detect it
+        csvfile = open(csv_filename, 'w', encoding='utf-8-sig')
         csvwriter = csv.writer(csvfile, delimiter=';')
 
         # Header
@@ -181,6 +182,6 @@ class ErrorSummaryDialog(QDialog, FORM_CLASS):
         csvfile.close()
 
         # Success message
-        PagLuxembourg.main.qgis_interface.messageBar().clearWidgets()
-        PagLuxembourg.main.qgis_interface.messageBar().pushSuccess(QCoreApplication.translate('ErrorSummaryDialog','Success'),
+        main.qgis_interface.messageBar().clearWidgets()
+        main.qgis_interface.messageBar().pushSuccess(QCoreApplication.translate('ErrorSummaryDialog','Success'),
                                                                    QCoreApplication.translate('ErrorSummaryDialog','CSV export was successful'))

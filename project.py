@@ -8,6 +8,7 @@ from __future__ import absolute_import
 from builtins import range
 import os
 import os.path
+import sys
 from collections import OrderedDict
 #from pyspatialite import dbapi2 as db
 import sqlite3
@@ -18,9 +19,9 @@ from qgis.PyQt.QtCore import QFileInfo, QVariant, QObject, pyqtSignal, QSettings
 from qgis.PyQt.QtWidgets import QMessageBox
 
 from . import main
-from PagLuxembourg.schema import *
-from PagLuxembourg.widgets.stylize.stylize import *
-from PagLuxembourg.widgets.topology.topology import *
+from .schema import *
+from .widgets.stylize.stylize import *
+from .widgets.topology.topology import *
 import io
 
 FILENAME = 'project.qgs'
@@ -104,7 +105,7 @@ class Project(QObject):
         # Create project filename
         self.filename = os.path.join(self.folder, FILENAME)
         main.qgis_interface.newProject(True)
-        main.qgis_interface.mapCanvas().setDestinationCrs(QgsCoordinateReferenceSystem(2169, QgsCoordinateReferenceSystem.EpsgCrsId)) # SRS 2169
+        main.qgis_interface.mapCanvas().setDestinationCrs(QgsCoordinateReferenceSystem('EPSG:2169')) # SRS 2169
         QgsProject.instance().setFileName(self.filename) # Project filename
 
         # Flag PAG project
@@ -250,7 +251,7 @@ class Project(QObject):
         # Update snapping settings
         QgsProject.instance().writeEntry('Digitizing', '/SnappingMode', 'current_layer')
         QgsProject.instance().writeEntry('Digitizing', '/DefaultSnapType', 'to vertex and segment')
-        QgsProject.instance().writeEntry('Digitizing', '/DefaultSnapTolerance', 10.0)
+        QgsProject.instance().writeEntryDouble('Digitizing', '/DefaultSnapTolerance', 10.0)
         QgsProject.instance().writeEntry('Digitizing', '/DefaultSnapToleranceUnit', QgsTolerance.Pixels)
 
         QgsProject.instance().snappingConfigChanged.emit(QgsSnappingConfig(QgsProject.instance()))
@@ -450,7 +451,7 @@ class Project(QObject):
         '''
 
         # Get rules config
-        config_path = os.path.join(PagLuxembourg.main.plugin_dir,
+        config_path = os.path.join(main.plugin_dir,
                                    'assets',
                                    'LayerTree.json')
 
@@ -527,8 +528,10 @@ class Project(QObject):
     def _addOrthoBasemap(self):
         ortho_url = 'url=http://wmts1.geoportail.lu/opendata/service&SLegend=0&crs=EPSG:2169&dpiMode=7&featureCount=10&format=image/jpeg&layers=ortho_latest&styles='
         ortho_found = False
+        # Compare parsed URIs: QGIS 4 reorders and percent-encodes the WMS source string
+        ortho_key = self._wmsUriKey(ortho_url)
         for k, v in list(QgsProject.instance().mapLayers().items()):
-            if v.source() == ortho_url:
+            if v.providerType() == 'wms' and self._wmsUriKey(v.source()) == ortho_key:
                 ortho_found = True
                 break
 
@@ -537,6 +540,21 @@ class Project(QObject):
             QgsProject.instance().addMapLayer(ortho_layer, False)
             QgsProject.instance().layerTreeRoot().addLayer(ortho_layer)
             main.qgis_interface.mapCanvas().setExtent(ortho_layer.extent())
+
+    def _wmsUriKey(self, source):
+        '''
+        Gets the service url and layers of a WMS data source
+
+        :param source: WMS data source, encoded or not
+        :type source: str
+
+        :returns: The url and layers parameters
+        :rtype: tuple
+        '''
+
+        uri = QgsDataSourceUri()
+        uri.setEncodedUri(source)
+        return (uri.param('url'), uri.param('layers'))
 
     def getUriInfos(self, uri):
         '''
