@@ -24,5 +24,5 @@ if errorlevel 1 (
 )
 
 echo.
-echo fr.ts mis a jour. Traduire les nouvelles chaines dans Qt Linguist, puis lancer release.bat.
+echo fr.ts mis a jour
 endlocal

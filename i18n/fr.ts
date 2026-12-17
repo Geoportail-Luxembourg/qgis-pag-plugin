@@ -124,7 +124,7 @@
     </message>
     <message>
         <location filename="..\widgets\about\about_dialog.ui" line="0" />
-        <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=" font-size:9pt;"&gt;Ce plugin permet d'accompagner les différents mandataires pour la gestion de Plans d'Aménagements Généraux (PAG) du Grand-Duché de Luxembourg. Il offre des outils d'import, d'export et de vérification de données, afin de fournir les plans selon les standards du Ministère des affaires intérieures.&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
+        <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=" font-size:9pt;"&gt;Ce plugin permet d'accompagner les différents mandataires pour la gestion de Plans d'Aménagements Généraux (PAG) du Grand-Duché de Luxembourg. Il offre des outils d'import, d'export et de vérification de données, afin de fournir les plans selon les standards du Ministère des Affaires intérieures.&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
         <translation type="unfinished" />
     </message>
     <message encoding="UTF-8">
