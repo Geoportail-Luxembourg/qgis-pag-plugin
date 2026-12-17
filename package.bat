@@ -11,7 +11,7 @@ setlocal
 
 
 rem ===========================================================================
-rem  REGLAGES (seule partie a modifier)
+rem  Paramètres (seule partie a modifier)
 rem ===========================================================================
 
 rem Dossier du plugin : celui qui contient ce script
