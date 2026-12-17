@@ -11,7 +11,7 @@ name=PAG Luxembourg
 qgisMinimumVersion=4.4
 qgisMaximumVersion=4.99
 description=Gestion de Plans d'Aménagement Général du Grand-Duche de Luxembourg
-version=2.0.3
+version=2.0.4
 author=arx iT
 email=info@arxit.com
 

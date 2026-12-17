@@ -1,8 +1,6 @@
 @echo off
 rem Met a jour i18n\fr.ts a partir des sources du plugin (.py et .ui) avec pylupdate6.
-rem pylupdate6 est fourni par QGIS 4 (PyQt6). Les traductions existantes sont conservees.
-rem Usage : update.bat            (QGIS 4.4.0 par defaut)
-rem         set QGIS_ROOT=C:\Program Files\QGIS 4.2.3 ^& update.bat
+rem Lancer avec update.bat            (QGIS 4.4.0 par defaut)
 setlocal
 
 if not defined QGIS_ROOT set "QGIS_ROOT=C:\Program Files\QGIS 4.4.0"

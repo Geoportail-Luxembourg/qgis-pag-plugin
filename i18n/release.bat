@@ -1,7 +1,7 @@
 @echo off
-rem Compile i18n\fr.ts en i18n\fr.qm (fichier charge par le plugin) avec lrelease.
-rem lrelease n'est pas fourni par QGIS. 
-rem Installation sur windows (avec powershell):
+rem Compile i18n\fr.ts en i18n\fr.qm
+rem lrelease doit être installé
+rem Pour une installation sur windows (avec powershell):
 rem   & "C:\Program Files\QGIS 4.4.0\apps\Python312\python.exe" -m venv "$env:USERPROFILE\qt-tools"
 rem   & "$env:USERPROFILE\qt-tools\Scripts\python.exe" -m pip install pyside6-essentials
 setlocal

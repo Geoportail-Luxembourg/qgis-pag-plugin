@@ -24,6 +24,10 @@ Le zip est créé dans `dist\PagLuxembourg-<version>.zip` (le dossier `dist` est
 
 Le zip proposé par GitHub (*Code > Download ZIP*) ne s'installe pas tel quel dans QGIS : l'extraire, puis lancer `package.bat` dans le dossier extrait.
 
+Pour construire le fichier de traduction, exécuter d'abord quiva construire le ficher .ts à artir des variablse de traduction du fichier ./i18n/update.bat
+puis exécuter au préalable ./i18n/release.bat pour générer le fichier de langue .qm
+
+
 ### Contraintes
 
 Le script ne fonctionne que sous Windows 10 ou 11 : il utilise `robocopy.exe` et `tar.exe`, fournis avec le système.
